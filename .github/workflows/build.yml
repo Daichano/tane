@@ -1,0 +1,75 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Check signing secret
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "### 署名鍵のパスワードが未登録です" >> "$GITHUB_STEP_SUMMARY"
+            echo "Settings → Secrets and variables → Actions に KEYSTORE_PASSWORD を登録してから、Actions の Re-run を押してください。" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::KEYSTORE_PASSWORD secret is not set"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle :app:assembleRelease --stacktrace
+
+      - name: Collect APK
+        id: apk
+        run: |
+          VERSION="0.1.${GITHUB_RUN_NUMBER}"
+          SRC=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          mkdir -p dist
+          cp "$SRC" "dist/tane-${VERSION}.apk"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "### ビルド成功: ${VERSION} (${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.version }}
+          name: v${{ steps.apk.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          body: "commit ${{ github.sha }}"
+          files: dist/*.apk
+
+      - name: Summarize failure
+        if: failure()
+        run: |
+          echo "### ビルド失敗" >> "$GITHUB_STEP_SUMMARY"
+          echo "Claude Code に「Actions の失敗ログを読んで直して」と頼んでください。" >> "$GITHUB_STEP_SUMMARY"
