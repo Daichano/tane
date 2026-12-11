@@ -84,7 +84,7 @@ fun TaskEditorSheet(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (initial == null) runCatching { focus.requestFocus() } }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = Tn.surface) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = Tn.sheet) {
         Column(
             Modifier
                 .fillMaxWidth()

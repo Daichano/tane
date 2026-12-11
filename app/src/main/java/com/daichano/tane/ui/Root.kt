@@ -55,6 +55,17 @@ import com.daichano.tane.data.Kind
 import com.daichano.tane.data.State
 import com.daichano.tane.data.Task
 import com.daichano.tane.data.TaskRepo
+import com.daichano.sumi.BottomTabBar
+import com.daichano.sumi.Sumi
+import com.daichano.sumi.SumiFab
+import com.daichano.sumi.SumiIconButton
+import com.daichano.sumi.SumiIcons
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -132,46 +143,18 @@ fun TaneRoot() {
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (page == Page.Main && tab != Tab.Inbox) {
-                FloatingActionButton(
-                    onClick = { sheet = Sheet.Add },
-                    containerColor = Tn.accent,
-                    contentColor = Tn.onAccent,
-                    shape = RoundedCornerShape(18.dp),
-                ) { Icon(Icons.Filled.Add, contentDescription = "追加") }
+                SumiFab(SumiIcons.Plus, contentDescription = "追加", onClick = { sheet = Sheet.Add })
             }
         },
         bottomBar = {
             if (page == Page.Main) {
-                NavigationBar(containerColor = Tn.nav, tonalElevation = 0.dp) {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = tab == t,
-                            onClick = { tab = t },
-                            icon = {
-                                val icon = when (t) {
-                                    Tab.Today -> Icons.Outlined.CheckCircle
-                                    Tab.Inbox -> Icons.Outlined.Email
-                                    Tab.All -> Icons.AutoMirrored.Outlined.List
-                                }
-                                if (t == Tab.Inbox && inboxCount > 0) {
-                                    BadgedBox(badge = { Badge(containerColor = Tn.badge, contentColor = Tn.bg) { Text("$inboxCount") } }) {
-                                        Icon(icon, contentDescription = null)
-                                    }
-                                } else {
-                                    Icon(icon, contentDescription = null)
-                                }
-                            },
-                            label = { Text(t.label) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Tn.accent,
-                                selectedTextColor = Tn.accent,
-                                indicatorColor = Tn.selected,
-                                unselectedIconColor = Tn.muted,
-                                unselectedTextColor = Tn.muted,
-                            ),
-                        )
-                    }
-                }
+                BottomTabBar(
+                    items = Tab.entries.map { it.label },
+                    selectedIndex = tab.ordinal,
+                    onSelect = { tab = Tab.entries[it] },
+                    badges = mapOf(Tab.Inbox.ordinal to inboxCount),
+                    modifier = Modifier.navigationBarsPadding(),
+                )
             }
         },
     ) { padding ->
@@ -179,7 +162,7 @@ fun TaneRoot() {
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Sumi.spacing.screen)
         ) {
             Header(
                 page = page,
@@ -307,28 +290,44 @@ fun TaneRoot() {
 
 @Composable
 private fun Header(page: Page, tab: Tab, todayLeft: Int, onSettings: () -> Unit, onBack: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (page != Page.Main) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+    Row(
+        Modifier.fillMaxWidth().padding(top = if (page == Page.Main) 24.dp else 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        if (page != Page.Main) {
+            SumiIconButton(SumiIcons.Back, contentDescription = "戻る", onClick = onBack, modifier = Modifier.offset(x = (-12).dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (page == Page.Main) {
+                Text(
+                    if (tab == Tab.Today) headerDate(LocalDate.now()) else "tane",
+                    style = Sumi.type.numeric.copy(fontWeight = FontWeight.Medium),
+                    color = Tn.muted,
+                )
             }
-            Column(Modifier.weight(1f)) {
-                if (page == Page.Main && tab == Tab.Today) {
-                    Text(headerDate(LocalDate.now()), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = Tn.muted)
-                }
+            Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     when (page) {
                         Page.Settings -> "設定"
                         Page.Log -> "ログ"
                         Page.Main -> tab.label
                     },
-                    style = MaterialTheme.typography.displaySmall,
+                    style = Sumi.type.title,
+                    color = Tn.text,
                 )
+                if (page == Page.Main && tab == Tab.Today && todayLeft > 0) {
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        "$todayLeft",
+                        style = Sumi.type.numeric.copy(fontSize = Sumi.type.body.fontSize, fontWeight = FontWeight.Medium),
+                        color = Tn.accent,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
             }
-            if (page == Page.Main) {
-                if (tab == Tab.Today) Text("残り $todayLeft 件", style = MaterialTheme.typography.bodyMedium, color = Tn.muted)
-                IconButton(onClick = onSettings) { Icon(Icons.Outlined.Settings, contentDescription = "設定", tint = Tn.muted) }
-            }
+        }
+        if (page == Page.Main) {
+            SumiIconButton(SumiIcons.More, contentDescription = "設定", onClick = onSettings, modifier = Modifier.offset(x = 12.dp))
         }
     }
 }

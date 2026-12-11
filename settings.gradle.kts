@@ -16,3 +16,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "tane"
 include(":app")
+
+// 共通デザインシステム sumi(git submodule)
+include(":sumi")
+project(":sumi").projectDir = file("sumi/ds")

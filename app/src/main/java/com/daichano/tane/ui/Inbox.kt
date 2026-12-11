@@ -1,6 +1,6 @@
 package com.daichano.tane.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,27 +68,27 @@ private fun InboxCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .background(Tn.surface, RoundedCornerShape(12.dp))
+            .border(1.dp, Tn.line, RoundedCornerShape(12.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             SourceBadge(task.source)
-            Text(task.kind, style = MaterialTheme.typography.labelSmall, color = if (task.isEvent) Tn.event else Tn.muted)
+            if (task.isEvent) com.daichano.sumi.Dot(Tn.event)
+            Text(if (task.isEvent) "予定の提案" else "タスクの提案", style = com.daichano.sumi.Sumi.type.caption, color = Tn.muted)
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(task.name.ifEmpty { "(名前なし)" }, style = MaterialTheme.typography.titleMedium)
+            Text(task.name.ifEmpty { "(名前なし)" }, style = com.daichano.sumi.Sumi.type.heading, color = Tn.text)
             val due = dueText(task)
             if (due.isNotEmpty()) {
                 Text(
                     if (task.isEvent) due else "期日 $due",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = if (task.isEvent) FontFamily.Monospace else null,
-                    color = Tn.sub,
+                    style = com.daichano.sumi.Sumi.type.numeric.copy(fontSize = com.daichano.sumi.Sumi.type.body.fontSize),
+                    color = Tn.text,
                 )
             }
             if (task.memo.isNotEmpty()) {
-                Text(task.memo, style = MaterialTheme.typography.bodySmall, color = Tn.muted, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(task.memo, style = com.daichano.sumi.Sumi.type.caption, color = Tn.muted, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
         }
         if (task.isEvent) {

@@ -1,0 +1,3 @@
+[submodule "sumi"]
+	path = sumi
+	url = https://github.com/Daichano/sumi
