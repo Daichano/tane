@@ -7,15 +7,15 @@ import com.daichano.sumi.SumiTheme
 private val S = SumiColors()
 
 /**
- * tane の色。値はすべて共通デザインシステム sumi のもの(墨の地+琥珀1色)。
+ * tane の色。値はすべて共通デザインシステム sumi のもの(白・灰・黒。色は Claude の提案と警告だけ)。
  * 新しく書く画面では `Sumi.colors` を使う。これは既存の画面のための別名。
  */
 object Tn {
     val bg = S.bg
     val surface = S.surface
-    val sheet = S.surfaceRaised
+    val sheet = S.surface
     val nav = S.bg
-    val selected = S.accentMuted
+    val selected = S.accent
     val text = S.textPrimary
     val sub = S.textPrimary
     val muted = S.textSecondary
@@ -26,7 +26,7 @@ object Tn {
     val onAccent = S.onAccent
     val overdue = S.danger
     val badge = S.accent
-    val claudeBg = S.accentMuted
+    val claudeBg = S.claudeMuted
     val fumi = S.info
     val fumiBg = S.infoMuted
     val event = S.info

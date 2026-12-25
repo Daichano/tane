@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +37,7 @@ fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onOpen: (Task) -> U
     }
     var closed by remember { mutableStateOf(setOf("完了")) }
     val toggle: (String) -> Unit = { k -> closed = if (k in closed) closed - k else closed + k }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         section("期限切れ", overdue, true, closed, toggle, onToggle, onOpen)
         section("今日", due, false, closed, toggle, onToggle, onOpen)
         section("完了", doneToday, false, closed, toggle, onToggle, onOpen)
@@ -61,7 +60,7 @@ fun AllScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onOpen: (Task) -> Uni
     val none = todo.filter { it.dueDate == null }
     var closed by remember { mutableStateOf(emptySet<String>()) }
     val toggle: (String) -> Unit = { k -> closed = if (k in closed) closed - k else closed + k }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         section("期限切れ", overdue, true, closed, toggle, onToggle, onOpen)
         section("今日", now, false, closed, toggle, onToggle, onOpen)
         section("明日", tomorrow, false, closed, toggle, onToggle, onOpen)

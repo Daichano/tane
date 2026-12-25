@@ -1,7 +1,6 @@
 package com.daichano.tane.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +31,6 @@ import com.daichano.sumi.Dot
 import com.daichano.sumi.Sumi
 import com.daichano.sumi.SumiButton
 import com.daichano.sumi.SumiButtonVariant
-import com.daichano.sumi.SumiDivider
 import com.daichano.sumi.SumiIcons
 import com.daichano.sumi.SumiTag
 import com.daichano.sumi.SumiTone
@@ -72,7 +70,7 @@ fun FoldHeader(title: String, count: Int, open: Boolean, overdue: Boolean = fals
             SumiIcons.ChevronDown,
             contentDescription = null,
             tint = Tn.muted,
-            modifier = Modifier.size(14.dp).rotate(if (open) 0f else -90f),
+            modifier = Modifier.size(18.dp).rotate(if (open) 0f else -90f),
         )
         Text(title, style = Sumi.type.label, color = if (overdue) Tn.overdue else Tn.text)
         Text("$count", style = Sumi.type.numeric, color = Tn.muted)
@@ -89,7 +87,7 @@ fun CheckCircle(done: Boolean, onToggle: () -> Unit) {
     )
 }
 
-/** 一覧の1行。カードにせず、下に細い線。 */
+/** 一覧の1行。カードにも線にもせず、余白で分ける。 */
 @Composable
 fun TaskRow(task: Task, overdue: Boolean, onToggle: () -> Unit, onOpen: () -> Unit) {
     val done = task.state == State.DONE
@@ -98,7 +96,7 @@ fun TaskRow(task: Task, overdue: Boolean, onToggle: () -> Unit, onOpen: () -> Un
             Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onOpen)
-                .heightIn(min = 56.dp),
+                .heightIn(min = 60.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 丸の左端を文字の左端にそろえる(44dp の枠の中に 22dp の丸)
@@ -112,7 +110,7 @@ fun TaskRow(task: Task, overdue: Boolean, onToggle: () -> Unit, onOpen: () -> Un
             ) {
                 Text(
                     task.name.ifEmpty { "(名前なし)" },
-                    style = Sumi.type.list,
+                    style = Sumi.type.list.copy(fontWeight = if (done) FontWeight.Normal else FontWeight.Medium),
                     color = if (done) Tn.faint else Tn.text,
                     textDecoration = if (done) TextDecoration.LineThrough else null,
                     maxLines = 2,
@@ -123,7 +121,7 @@ fun TaskRow(task: Task, overdue: Boolean, onToggle: () -> Unit, onOpen: () -> Un
                 if (!done && (sub.isNotEmpty() || task.isLocal || task.isEvent || showSource)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (task.isEvent) Dot(Tn.event)
-                        val meta = listOf(sub, if (task.isLocal) "送信待ち" else "").filter { it.isNotEmpty() }.joinToString(" ・ ")
+                        val meta = listOf(sub, if (task.isLocal) "送信待ち" else "").filter { it.isNotEmpty() }.joinToString("、")
                         if (meta.isNotEmpty()) {
                             Text(meta, style = Sumi.type.caption, color = if (overdue) Tn.overdue else Tn.muted)
                         }
@@ -132,7 +130,6 @@ fun TaskRow(task: Task, overdue: Boolean, onToggle: () -> Unit, onOpen: () -> Un
                 }
             }
         }
-        SumiDivider(Modifier.padding(start = 28.dp))
     }
 }
 
@@ -140,43 +137,42 @@ fun TaskRow(task: Task, overdue: Boolean, onToggle: () -> Unit, onOpen: () -> Un
 @Composable
 fun SourceBadge(source: String) {
     val tone = when (source) {
-        "Claude" -> SumiTone.Accent
+        "Claude" -> SumiTone.Claude
         "fumi" -> SumiTone.Info
         else -> SumiTone.Neutral
     }
     SumiTag(source, tone = tone)
 }
 
-/** 塗りのボタン(琥珀)。1画面に1つ。 */
+/** 白い塗りのボタン。1画面に1つ。 */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     SumiButton(text, onClick = onClick, modifier = modifier, enabled = enabled)
 }
 
-/** 枠線のボタン。 */
+/** 灰の塗りのボタン。 */
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    SumiButton(text, onClick = onClick, modifier = modifier, enabled = enabled, variant = SumiButtonVariant.Outlined)
+    SumiButton(text, onClick = onClick, modifier = modifier, enabled = enabled, variant = SumiButtonVariant.Tonal)
 }
 
-/** 選べる札(期日・書き込み先など)。選択中は琥珀の枠と淡い地。 */
+/** 選べる札(期日・書き込み先など)。選択中は白い塗り。 */
 @Composable
 fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(Sumi.radius.sm)
+    val shape = RoundedCornerShape(50)
     Box(
         modifier
             .heightIn(min = 44.dp)
             .clip(shape)
-            .background(if (selected) Tn.selected else Tn.bg.copy(alpha = 0f))
-            .border(1.dp, if (selected) Tn.accent else Tn.line, shape)
+            .background(if (selected) Tn.selected else Sumi.colors.surfaceRaised)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text,
-            style = Sumi.type.caption.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
-            color = if (selected) Tn.text else Tn.muted,
+            style = Sumi.type.caption.copy(fontWeight = FontWeight.Medium),
+            color = if (selected) Tn.onAccent else Tn.muted,
             maxLines = 1,
         )
     }

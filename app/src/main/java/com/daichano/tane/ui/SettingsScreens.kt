@@ -18,9 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +35,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.daichano.sumi.SumiTextField
 import com.daichano.tane.BuildConfig
 import com.daichano.tane.calendar.CalendarWriter
 import com.daichano.tane.calendar.DeviceCalendar
@@ -57,11 +56,11 @@ fun SettingsScreen(onLog: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         NotionSettings()
-        HorizontalDivider(color = Tn.line)
+        Gap(16)
         CalendarSettings()
-        HorizontalDivider(color = Tn.line)
+        Gap(16)
         GitHubSettings()
-        HorizontalDivider(color = Tn.line)
+        Gap(16)
         Text("ログ", style = MaterialTheme.typography.titleMedium)
         SecondaryButton("ログを見る", onLog)
         Note("tane ${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})")
@@ -79,19 +78,13 @@ private fun NotionSettings() {
 
     Text("Notion", style = MaterialTheme.typography.titleMedium)
     Note("notion.so/profile/integrations で内部インテグレーションを作り、「タスク」データベースにだけ共有してから、トークンを入れてください。")
-    OutlinedTextField(
-        value = token,
-        onValueChange = { token = it; result = null },
-        label = { Text("Notion トークン") },
-        singleLine = true,
+    SumiTextField(
+        token, { token = it; result = null }, label = "Notion トークン",
         visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
-        value = db,
-        onValueChange = { db = it; result = null },
-        label = { Text("データベース(URL か ID)") },
-        singleLine = true,
+    SumiTextField(
+        db, { db = it; result = null }, label = "データベース(URL か ID)",
         modifier = Modifier.fillMaxWidth(),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -129,7 +122,7 @@ private fun CalendarSettings() {
     }
 
     Text("カレンダー", style = MaterialTheme.typography.titleMedium)
-    Note("受け箱の「カレンダーに追加」で書き込む先を、書き込み先ごとに選びます。端末に同期している Google アカウントのカレンダーが出ます。")
+    Note("受け箱で予定を「追加」したときに書き込む先を、書き込み先ごとに選びます。端末に同期している Google アカウントのカレンダーが出ます。")
     if (!granted) {
         SecondaryButton("カレンダーへのアクセスを許可", {
             launcher.launch(arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR))
@@ -188,11 +181,8 @@ private fun GitHubSettings() {
     var saved by remember { mutableStateOf(false) }
     Text("クラッシュの自動報告", style = MaterialTheme.typography.titleMedium)
     Note("GitHub の Fine-grained token を入れます。対象は tane だけ、権限は Issues の読み書きのみにしてください。")
-    OutlinedTextField(
-        value = token,
-        onValueChange = { token = it; saved = false },
-        label = { Text("GitHub トークン") },
-        singleLine = true,
+    SumiTextField(
+        token, { token = it; saved = false }, label = "GitHub トークン",
         visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth(),
     )

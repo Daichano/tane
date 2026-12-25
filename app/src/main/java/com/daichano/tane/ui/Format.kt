@@ -33,7 +33,7 @@ fun dueText(task: Task, today: LocalDate = LocalDate.now()): String {
 
 /** 2026.12.11 FRI */
 fun headerDate(d: LocalDate): String =
-    "%d.%02d.%02d %s".format(d.year, d.monthValue, d.dayOfMonth, d.dayOfWeek.name.take(3))
+    "${d.monthValue}月${d.dayOfMonth}日 " + d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.JAPAN)
 
 /** 今週末(土曜)。土日なら今日。 */
 fun weekend(today: LocalDate): LocalDate = when (today.dayOfWeek) {

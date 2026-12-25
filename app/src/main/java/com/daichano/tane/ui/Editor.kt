@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -20,7 +20,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -37,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
+import com.daichano.sumi.SumiTextField
 import com.daichano.tane.data.Kind
 import com.daichano.tane.data.Target
 import com.daichano.tane.data.Task
@@ -89,7 +89,7 @@ fun TaskEditorSheet(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 24.dp)
                 .navigationBarsPadding()
                 .imePadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -100,7 +100,7 @@ fun TaskEditorSheet(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(Tn.bg, RoundedCornerShape(10.dp))
+                    .background(Tn.bg, RoundedCornerShape(50))
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -112,11 +112,9 @@ fun TaskEditorSheet(
                 }
             }
 
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("名前") },
-                singleLine = true,
+            SumiTextField(
+                name, { name = it }, label = "名前",
+                keyboardOptions = KeyboardOptions.Default,
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
 
@@ -149,15 +147,14 @@ fun TaskEditorSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Target.all.forEach { t -> ChoiceChip(t, target == t, { target = t }, Modifier.weight(1f)) }
                     }
-                    if (target == Target.SHARED) Note("「ふたり」は彼女にも見えるカレンダーです", Tn.badge)
+                    if (target == Target.SHARED) Note("「ふたり」は彼女にも見えるカレンダーです", Tn.text)
                 }
             }
 
-            OutlinedTextField(
-                value = memo,
-                onValueChange = { memo = it },
-                label = { Text("メモ(任意)") },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            SumiTextField(
+                memo, { memo = it }, label = "メモ(任意)", singleLine = false, minLines = 2,
+                keyboardOptions = KeyboardOptions.Default,
+                modifier = Modifier.fillMaxWidth(),
             )
 
             PrimaryButton(submitLabel, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {

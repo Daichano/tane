@@ -1,30 +1,19 @@
 package com.daichano.tane.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,9 +32,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.daichano.sumi.BottomTabBar
+import com.daichano.sumi.Sumi
+import com.daichano.sumi.SumiFab
+import com.daichano.sumi.SumiIconButton
+import com.daichano.sumi.SumiIcons
 import com.daichano.tane.core.AppLog
 import com.daichano.tane.core.CrashReport
 import com.daichano.tane.core.CrashReporter
@@ -55,19 +48,8 @@ import com.daichano.tane.data.Kind
 import com.daichano.tane.data.State
 import com.daichano.tane.data.Task
 import com.daichano.tane.data.TaskRepo
-import com.daichano.sumi.BottomTabBar
-import com.daichano.sumi.Sumi
-import com.daichano.sumi.SumiFab
-import com.daichano.sumi.SumiIconButton
-import com.daichano.sumi.SumiIcons
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.text.font.FontWeight
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 private enum class Tab(val label: String) { Today("今日"), Inbox("受け箱"), All("すべて") }
 private enum class Page { Main, Settings, Log }
@@ -141,11 +123,6 @@ fun TaneRoot() {
     Scaffold(
         containerColor = Tn.bg,
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            if (page == Page.Main && tab != Tab.Inbox) {
-                SumiFab(SumiIcons.Plus, contentDescription = "追加", onClick = { sheet = Sheet.Add })
-            }
-        },
         bottomBar = {
             if (page == Page.Main) {
                 BottomTabBar(
@@ -154,6 +131,9 @@ fun TaneRoot() {
                     onSelect = { tab = Tab.entries[it] },
                     badges = mapOf(Tab.Inbox.ordinal to inboxCount),
                     modifier = Modifier.navigationBarsPadding(),
+                    action = if (tab == Tab.Inbox) null else ({
+                        SumiFab(SumiIcons.Plus, contentDescription = "追加", onClick = { sheet = Sheet.Add })
+                    }),
                 )
             }
         },
@@ -191,7 +171,7 @@ fun TaneRoot() {
                             },
                             onReject = { t ->
                                 TaskRepo.setState(t.id, State.REJECTED)
-                                withUndo("「${t.name}」を却下しました") { TaskRepo.setState(t.id, State.PENDING) }
+                                withUndo("「${t.name}」を見送りました") { TaskRepo.setState(t.id, State.PENDING) }
                             },
                             onEdit = { t -> sheet = Sheet.Edit(t.id, fromInbox = true) },
                             onAddToCalendar = { t, target -> addToCalendar(t.id, target) },
@@ -290,45 +270,27 @@ fun TaneRoot() {
 
 @Composable
 private fun Header(page: Page, tab: Tab, todayLeft: Int, onSettings: () -> Unit, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = if (page == Page.Main) 24.dp else 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        if (page != Page.Main) {
+    if (page != Page.Main) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             SumiIconButton(SumiIcons.Back, contentDescription = "戻る", onClick = onBack, modifier = Modifier.offset(x = (-12).dp))
+            Text(if (page == Page.Settings) "設定" else "ログ", style = Sumi.type.heading, color = Tn.text)
         }
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 12.dp), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (page == Page.Main) {
-                Text(
-                    if (tab == Tab.Today) headerDate(LocalDate.now()) else "tane",
-                    style = Sumi.type.numeric.copy(fontWeight = FontWeight.Medium),
-                    color = Tn.muted,
-                )
-            }
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    when (page) {
-                        Page.Settings -> "設定"
-                        Page.Log -> "ログ"
-                        Page.Main -> tab.label
-                    },
-                    style = Sumi.type.title,
-                    color = Tn.text,
-                )
-                if (page == Page.Main && tab == Tab.Today && todayLeft > 0) {
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        "$todayLeft",
-                        style = Sumi.type.numeric.copy(fontSize = Sumi.type.body.fontSize, fontWeight = FontWeight.Medium),
-                        color = Tn.accent,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
-                }
-            }
+            Text(tab.label, style = Sumi.type.display, color = Tn.text)
+            Text(
+                when (tab) {
+                    Tab.Today -> headerDate(LocalDate.now()) + if (todayLeft > 0) "、残り${todayLeft}件" else ""
+                    Tab.Inbox -> "Claude と fumi からの提案"
+                    Tab.All -> "期日の順"
+                },
+                style = Sumi.type.list,
+                color = Tn.muted,
+            )
         }
-        if (page == Page.Main) {
-            SumiIconButton(SumiIcons.More, contentDescription = "設定", onClick = onSettings, modifier = Modifier.offset(x = 12.dp))
-        }
+        SumiIconButton(SumiIcons.More, contentDescription = "設定", onClick = onSettings, modifier = Modifier.offset(x = 12.dp))
     }
 }
 
